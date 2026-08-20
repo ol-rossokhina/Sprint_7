@@ -22,20 +22,17 @@ class TestCreateOrder:
         ],
         ids=["color_black", "color_grey", "color_black_and_grey", "color_not_specified"],
     )
-    def test_order_can_be_created_with_any_color_combination(self, color):
+    def test_order_can_be_created_with_any_color_combination(self, color, order_cleanup):
         with allure.step(f"Сформировать данные заказа с цветом: {color}"):
             order_data = get_random_order(color=color)
 
         with allure.step("Отправить запрос на создание заказа"):
             response = requests.post(BASE_URL + ORDERS_URL, json=order_data)
+        order_cleanup(response.json().get("track") if response.status_code == 201 else None)
 
-        try:
-            with allure.step("Проверить код ответа 201"):
-                assert response.status_code == 201
-            with allure.step("Проверить наличие track в теле ответа"):
-                assert "track" in response.json()
-        finally:
-            if response.status_code == 201 and "track" in response.json():
-                with allure.step("Отменить созданный заказ"):
-                    track = response.json()["track"]
-                    requests.put(BASE_URL + ORDERS_CANCEL_URL, json={"track": track})
+        with allure.step("Проверить код ответа 201"):
+            assert response.status_code == 201
+
+        with allure.step("Проверить наличие track в теле ответа"):
+            assert "track" in response.json()
+        

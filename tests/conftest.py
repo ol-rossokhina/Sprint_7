@@ -16,6 +16,26 @@ from utils.api_helpers import (
 
 
 @pytest.fixture
+def courier_cleanup():
+    """
+    Постусловие для тестов, которые сами создают курьера в теле теста
+    (например, тестируют саму ручку создания).
+    Тест регистрирует логин/пароль созданного курьера через возвращаемую
+    функцию, а фикстура удаляет его после теста — без try/finally в тесте.
+    """
+    credentials = {}
+
+    def register(login, password):
+        credentials["login"] = login
+        credentials["password"] = password
+
+    yield register
+
+    if credentials:
+        delete_courier_by_credentials(credentials["login"], credentials["password"])
+
+
+@pytest.fixture
 def created_courier():
     """
     Создаёт курьера на сервере перед тестом.
@@ -30,6 +50,7 @@ def created_courier():
             f"код {response.status_code}, тело {response.text}"
         )
     yield courier_data, response
+
     delete_courier_by_credentials(courier_data["login"], courier_data["password"])
 
 
@@ -41,6 +62,26 @@ def courier_id(created_courier):
     if courier_id is None:
         pytest.fail(f"Не удалось авторизовать курьера '{data['login']}' для получения id")
     return login_courier(data["login"], data["password"])
+
+
+@pytest.fixture
+def order_cleanup():
+    """
+    Постусловие для тестов, которые сами создают заказ в теле теста
+    (например, тестируют саму ручку создания).
+    Тест регистрирует track созданного заказа через возвращаемую функцию,
+    а фикстура отменяет заказ после теста — без try/finally в тесте.
+    """
+    tracks = []
+
+    def register(track):
+        if track is not None:
+            tracks.append(track)
+
+    yield register
+
+    for track in tracks:
+        requests.put(BASE_URL + ORDERS_CANCEL_URL, json={"track": track})
 
 
 @pytest.fixture
@@ -58,6 +99,7 @@ def created_order():
             f"код {response.status_code}, тело {response.text}"
         )
     yield order_data, response
+
     track = response.json().get("track")
     if track is not None:
         requests.put(BASE_URL + ORDERS_CANCEL_URL, json={"track": track})
