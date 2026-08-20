@@ -11,9 +11,8 @@ class TestGetOrderByTrack:
 
     @allure.title("Заказ можно найти по трек-номеру")
     def test_order_can_be_found_by_track(self, created_order):
-        data, create_response = created_order
-        with allure.step("Убедиться, что заказ создан"):
-            track = create_response.json()["track"]
+        _, create_response = created_order
+        track = create_response.json()["track"]
 
         with allure.step("Запросить заказ по track"):
             response = requests.get(BASE_URL + ORDERS_TRACK_URL, params={"t": track})

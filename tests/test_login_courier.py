@@ -13,9 +13,7 @@ class TestLoginCourier:
 
     @allure.title("Курьер может авторизоваться")
     def test_courier_can_login(self, created_courier):
-        data, create_response = created_courier
-        with allure.step("Убедиться, что курьер создан"):
-            assert create_response.status_code == 201
+        data, _ = created_courier
 
         with allure.step("Авторизоваться с валидными логином и паролем"):
             response = requests.post(
@@ -31,9 +29,7 @@ class TestLoginCourier:
 
     @allure.title("Нельзя авторизоваться без поля login")
     def test_login_without_login_returns_error(self, created_courier):
-        data, create_response = created_courier
-        with allure.step("Убедиться, что курьер создан"):
-            assert create_response.status_code == 201
+        data, _ = created_courier
 
         credentials = {"password": data["password"]}
 
@@ -57,9 +53,7 @@ class TestLoginCourier:
         strict=False,
     )
     def test_login_without_password_returns_error(self, created_courier):
-        data, create_response = created_courier
-        with allure.step("Убедиться, что курьер создан"):
-            assert create_response.status_code == 201
+        data, _ = created_courier
 
         credentials = {"login": data["login"]}
 
@@ -74,9 +68,7 @@ class TestLoginCourier:
 
     @allure.title("Нельзя авторизоваться с неверным паролем")
     def test_login_with_wrong_password(self, created_courier):
-        data, create_response = created_courier
-        with allure.step("Убедиться, что курьер создан"):
-            assert create_response.status_code == 201
+        data, _ = created_courier
 
         with allure.step("Отправить запрос на авторизацию с неверным паролем"):
             response = requests.post(
@@ -92,9 +84,7 @@ class TestLoginCourier:
 
     @allure.title("Нельзя авторизоваться с неверным логином")
     def test_login_with_wrong_login(self, created_courier):
-        data, create_response = created_courier
-        with allure.step("Убедиться, что курьер создан"):
-            assert create_response.status_code == 201
+        data, _ = created_courier
 
         with allure.step("Отправить запрос на авторизацию с неверным логином"):
             response = requests.post(

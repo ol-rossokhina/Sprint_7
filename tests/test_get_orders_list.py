@@ -11,10 +11,6 @@ class TestGetOrdersList:
 
     @allure.title("В ответе возвращается список заказов")
     def test_orders_list_is_returned(self, created_order):
-        data, create_response = created_order
-        with allure.step("Убедиться, что заказ создан"):
-            assert create_response.status_code == 201
-
         with allure.step("Запросить список заказов"):
             response = requests.get(BASE_URL + ORDERS_URL)
 

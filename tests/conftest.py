@@ -24,6 +24,11 @@ def created_courier():
     """
     courier_data = get_random_courier()
     response = requests.post(BASE_URL + COURIER_URL, json=courier_data)
+    if response.status_code != 201:
+        pytest.fail(
+            f"Не удалось создать курьера для теста: "
+            f"код {response.status_code}, тело {response.text}"
+        )
     yield courier_data, response
     delete_courier_by_credentials(courier_data["login"], courier_data["password"])
 
@@ -32,6 +37,9 @@ def created_courier():
 def courier_id(created_courier):
     """Создаёт курьера и возвращает его id (курьер уже авторизован)."""
     data, _ = created_courier
+    courier_id = login_courier(data["login"], data["password"])
+    if courier_id is None:
+        pytest.fail(f"Не удалось авторизовать курьера '{data['login']}' для получения id")
     return login_courier(data["login"], data["password"])
 
 
@@ -44,9 +52,14 @@ def created_order():
     """
     order_data = get_random_order(color=["BLACK"])
     response = requests.post(BASE_URL + ORDERS_URL, json=order_data)
+    if response.status_code != 201:
+        pytest.fail(
+            f"Не удалось создать заказ для теста: "
+            f"код {response.status_code}, тело {response.text}"
+        )
     yield order_data, response
-    if response.status_code == 201 and "track" in response.json():
-        track = response.json()["track"]
+    track = response.json().get("track")
+    if track is not None:
         requests.put(BASE_URL + ORDERS_CANCEL_URL, json={"track": track})
 
 

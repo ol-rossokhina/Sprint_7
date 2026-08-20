@@ -11,9 +11,6 @@ class TestDeleteCourier:
 
     @allure.title("Курьера можно удалить")
     def test_courier_can_be_deleted(self, courier_id):
-        with allure.step("Убедиться, что курьер создан и авторизован"):
-            assert courier_id is not None
-
         with allure.step("Удалить курьера по id"):
             response = requests.delete(f"{BASE_URL}{COURIER_URL}/{courier_id}")
 

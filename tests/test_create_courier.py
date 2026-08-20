@@ -23,9 +23,7 @@ class TestCreateCourier:
 
     @allure.title("Нельзя создать двух одинаковых курьеров")
     def test_cannot_create_two_identical_couriers(self, created_courier):
-        data, first_response = created_courier
-        with allure.step("Убедиться, что первый курьер создан"):
-            assert first_response.status_code == 201
+        data, _ = created_courier
 
         with allure.step("Повторно создать курьера с теми же данными"):
             second_response = requests.post(BASE_URL + COURIER_URL, json=data)
@@ -38,9 +36,7 @@ class TestCreateCourier:
 
     @allure.title("Нельзя создать курьера с уже существующим логином")
     def test_create_courier_with_existing_login(self, created_courier):
-        data, first_response = created_courier
-        with allure.step("Убедиться, что первый курьер создан"):
-            assert first_response.status_code == 201
+        data, _ = created_courier
 
         duplicate_login_data = {
             "login": data["login"],

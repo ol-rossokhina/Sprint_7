@@ -12,9 +12,6 @@ class TestAcceptOrder:
     @allure.title("Курьер может принять заказ")
     def test_order_can_be_accepted(self, courier_id, created_order_with_id):
         _, _, order_id = created_order_with_id
-        with allure.step("Убедиться, что заказ и курьер готовы"):
-            assert order_id is not None
-            assert courier_id is not None
 
         with allure.step("Принять заказ курьером"):
             response = requests.put(
