@@ -16,18 +16,13 @@ from utils.api_helpers import (
 
 
 @pytest.fixture
-def courier_data():
-    """Данные нового курьера (без регистрации на сервере)."""
-    return get_random_courier()
-
-
-@pytest.fixture
-def created_courier(courier_data):
+def created_courier():
     """
     Создаёт курьера на сервере перед тестом.
     После теста курьер удаляется (если ещё существует).
     Возвращает (courier_data, response создания).
     """
+    courier_data = get_random_courier()
     response = requests.post(BASE_URL + COURIER_URL, json=courier_data)
     yield courier_data, response
     delete_courier_by_credentials(courier_data["login"], courier_data["password"])
@@ -41,18 +36,13 @@ def courier_id(created_courier):
 
 
 @pytest.fixture
-def order_data():
-    """Данные нового заказа со случайным цветом по умолчанию."""
-    return get_random_order(color=["BLACK"])
-
-
-@pytest.fixture
-def created_order(order_data):
+def created_order():
     """
     Создаёт заказ перед тестом.
     После теста заказ отменяется, чтобы не засорять базу активными заказами.
     Возвращает (order_data, response создания).
     """
+    order_data = get_random_order(color=["BLACK"])
     response = requests.post(BASE_URL + ORDERS_URL, json=order_data)
     yield order_data, response
     if response.status_code == 201 and "track" in response.json():
@@ -61,12 +51,13 @@ def created_order(order_data):
 
 
 @pytest.fixture
-def created_order_with_id(order_data):
+def created_order_with_id():
     """
     Создаёт заказ и находит его числовой id (нужен для принятия заказа).
     После теста заказ отменяется по track.
     Возвращает (order_data, track, order_id).
     """
+    order_data = get_random_order(color=["BLACK"])
     response = requests.post(BASE_URL + ORDERS_URL, json=order_data)
     assert response.status_code == 201
     track = response.json()["track"]

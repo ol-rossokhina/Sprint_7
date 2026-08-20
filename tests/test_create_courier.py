@@ -3,6 +3,7 @@ from utils.http_client import session as requests
 import pytest
 
 from utils.constants import BASE_URL, COURIER_URL, COURIER_LOGIN_URL
+from utils.generators import get_random_courier
 
 
 @allure.feature("Курьер")
@@ -57,11 +58,14 @@ class TestCreateCourier:
 
     @allure.title("Нельзя создать курьера без обязательного поля '{missing_field}'")
     @pytest.mark.parametrize("missing_field", ["login", "password"])
-    def test_create_courier_without_required_field_returns_error(self, courier_data, missing_field):
+    def test_create_courier_without_required_field_returns_error(self, missing_field):
         """
         login и password обязательны: без них курьер не создаётся,
         поэтому чистить за собой тут нечего — запрос гарантированно падает с 400.
         """
+        with allure.step("Сформировать данные курьера"):
+            courier_data = get_random_courier()
+
         with allure.step(f"Удалить обязательное поле '{missing_field}' из тела запроса"):
             del courier_data[missing_field]
 
@@ -75,14 +79,15 @@ class TestCreateCourier:
             assert "message" in response.json()
 
     @allure.title("Курьер может быть создан без необязательного поля firstName")
-    def test_courier_can_be_created_without_first_name(self, courier_data):
+    def test_courier_can_be_created_without_first_name(self):
         """
         firstName, в отличие от login/password, необязательное поле:
         сервер успешно создаёт курьера и без него.
         Курьер создаётся напрямую (без фикстуры created_courier), поэтому
         удаляем его вручную в finally, чтобы не оставить данные на сервере.
         """
-        with allure.step("Удалить необязательное поле firstName из тела запроса"):
+        with allure.step("Сформировать данные курьера без firstName"):
+            courier_data = get_random_courier()
             del courier_data["firstName"]
 
         with allure.step("Отправить запрос на создание курьера"):

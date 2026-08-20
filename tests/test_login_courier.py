@@ -3,6 +3,7 @@ from utils.http_client import session as requests
 import pytest
 
 from utils.constants import BASE_URL, COURIER_LOGIN_URL
+from utils.generators import get_random_courier
 
 
 @allure.feature("Курьер")
@@ -108,7 +109,10 @@ class TestLoginCourier:
             assert "message" in response.json()
 
     @allure.title("Нельзя авторизоваться под несуществующим пользователем")
-    def test_login_with_nonexistent_courier(self, courier_data):
+    def test_login_with_nonexistent_courier(self):
+        with allure.step("Сформировать данные незарегистрированного курьера"):
+            courier_data = get_random_courier()
+
         with allure.step("Отправить запрос на авторизацию незарегистрированным курьером"):
             response = requests.post(
                 BASE_URL + COURIER_LOGIN_URL,
