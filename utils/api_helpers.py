@@ -7,7 +7,7 @@ from utils.constants import (
     COURIER_LOGIN_URL,
     ORDERS_TRACK_URL,
 )
-
+from utils.generators import generate_random_string
 
 def login_courier(login, password):
     """Возвращает id курьера, либо None, если авторизоваться не удалось."""
@@ -44,3 +44,29 @@ def find_order_id_by_track(track, retries=5, delay=1):
         if attempt < retries - 1:
             time.sleep(delay)
     return None
+
+
+def register_new_courier_and_return_login_password():
+    """
+    Метод регистрации нового курьера, возвращает список из [login, password, firstName].
+    Если регистрация не удалась, возвращает пустой список.
+    """
+    login = generate_random_string(10)
+    password = generate_random_string(10)
+    first_name = generate_random_string(10)
+
+    payload = {
+        "login": login,
+        "password": password,
+        "firstName": first_name
+    }
+
+    response = requests.post(BASE_URL + COURIER_URL, data=payload)
+
+    login_pass = []
+    if response.status_code == 201:
+        login_pass.append(login)
+        login_pass.append(password)
+        login_pass.append(first_name)
+
+    return login_pass
