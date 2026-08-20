@@ -1,7 +1,12 @@
 import allure
 from utils.http_client import session as requests
 
-from utils.constants import BASE_URL, ORDERS_TRACK_URL
+from utils.constants import (
+    BASE_URL,
+    ORDERS_TRACK_URL,
+    ORDERS_TRACK_MISSING_FIELD_MESSAGE,
+    ORDERS_TRACK_NOT_FOUND_MESSAGE,
+)
 
 
 @allure.feature("Заказ")
@@ -33,8 +38,8 @@ class TestGetOrderByTrack:
         with allure.step("Проверить код ответа 400"):
             assert response.status_code == 400
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == ORDERS_TRACK_MISSING_FIELD_MESSAGE
 
     @allure.title("Нельзя получить заказ с несуществующим track")
     def test_get_order_with_nonexistent_track_returns_error(self):
@@ -46,5 +51,5 @@ class TestGetOrderByTrack:
         with allure.step("Проверить код ответа 404"):
             assert response.status_code == 404
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == ORDERS_TRACK_NOT_FOUND_MESSAGE

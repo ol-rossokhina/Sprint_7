@@ -1,7 +1,7 @@
 import allure
 from utils.http_client import session as requests
 
-from utils.constants import BASE_URL, COURIER_URL
+from utils.constants import BASE_URL, COURIER_URL, COURIER_DELETE_NOT_FOUND_MESSAGE
 
 
 @allure.feature("Курьер")
@@ -30,8 +30,8 @@ class TestDeleteCourier:
         with allure.step("Проверить код ответа 404"):
             assert response.status_code == 404
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == COURIER_DELETE_NOT_FOUND_MESSAGE
 
     @allure.title("Нельзя удалить курьера без указания id")
     def test_delete_courier_without_id_returns_error(self):

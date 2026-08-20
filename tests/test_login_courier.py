@@ -2,7 +2,12 @@ import allure
 from utils.http_client import session as requests
 import pytest
 
-from utils.constants import BASE_URL, COURIER_LOGIN_URL
+from utils.constants import (
+    BASE_URL,
+    COURIER_LOGIN_URL,
+    COURIER_LOGIN_MISSING_FIELDS_MESSAGE,
+    COURIER_LOGIN_NOT_FOUND_MESSAGE,
+)
 from utils.generators import get_random_courier
 
 
@@ -39,8 +44,8 @@ class TestLoginCourier:
         with allure.step("Проверить код ответа 400"):
             assert response.status_code == 400
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == COURIER_LOGIN_MISSING_FIELDS_MESSAGE
 
     @allure.title("Нельзя авторизоваться без поля password")
     @pytest.mark.xfail(
@@ -63,8 +68,8 @@ class TestLoginCourier:
         with allure.step("Проверить код ответа 400"):
             assert response.status_code == 400
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == COURIER_LOGIN_MISSING_FIELDS_MESSAGE
 
     @allure.title("Нельзя авторизоваться с неверным паролем")
     def test_login_with_wrong_password(self, created_courier):
@@ -79,8 +84,8 @@ class TestLoginCourier:
         with allure.step("Проверить код ответа 404"):
             assert response.status_code == 404
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == COURIER_LOGIN_NOT_FOUND_MESSAGE
 
     @allure.title("Нельзя авторизоваться с неверным логином")
     def test_login_with_wrong_login(self, created_courier):
@@ -95,8 +100,8 @@ class TestLoginCourier:
         with allure.step("Проверить код ответа 404"):
             assert response.status_code == 404
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == COURIER_LOGIN_NOT_FOUND_MESSAGE
 
     @allure.title("Нельзя авторизоваться под несуществующим пользователем")
     def test_login_with_nonexistent_courier(self):
@@ -112,5 +117,5 @@ class TestLoginCourier:
         with allure.step("Проверить код ответа 404"):
             assert response.status_code == 404
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == COURIER_LOGIN_NOT_FOUND_MESSAGE

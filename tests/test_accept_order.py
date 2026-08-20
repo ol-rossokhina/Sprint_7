@@ -1,7 +1,13 @@
 import allure
 from utils.http_client import session as requests
 
-from utils.constants import BASE_URL, ORDERS_ACCEPT_URL
+from utils.constants import (
+    BASE_URL,
+    ORDERS_ACCEPT_URL,
+    ORDERS_ACCEPT_MISSING_FIELDS_MESSAGE,
+    ORDERS_ACCEPT_ORDER_NOT_FOUND_MESSAGE,
+    ORDERS_ACCEPT_COURIER_NOT_FOUND_MESSAGE,
+)
 
 
 @allure.feature("Заказ")
@@ -35,8 +41,8 @@ class TestAcceptOrder:
         with allure.step("Проверить код ответа 400"):
             assert response.status_code == 400
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == ORDERS_ACCEPT_MISSING_FIELDS_MESSAGE
 
     @allure.title("Нельзя принять заказ с несуществующим id курьера")
     def test_accept_order_with_invalid_courier_id_returns_error(self, created_order_with_id):
@@ -52,8 +58,8 @@ class TestAcceptOrder:
         with allure.step("Проверить код ответа 404"):
             assert response.status_code == 404
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == ORDERS_ACCEPT_COURIER_NOT_FOUND_MESSAGE
 
     @allure.title("Нельзя принять заказ без id заказа")
     def test_accept_order_without_order_id_returns_error(self, courier_id):
@@ -84,5 +90,5 @@ class TestAcceptOrder:
         with allure.step("Проверить код ответа 404"):
             assert response.status_code == 404
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == ORDERS_ACCEPT_ORDER_NOT_FOUND_MESSAGE

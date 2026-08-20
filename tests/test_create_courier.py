@@ -2,7 +2,13 @@ import allure
 from utils.http_client import session as requests
 import pytest
 
-from utils.constants import BASE_URL, COURIER_URL, COURIER_LOGIN_URL
+from utils.constants import (
+    BASE_URL,
+    COURIER_URL,
+    COURIER_LOGIN_URL,
+    COURIER_CREATE_MISSING_FIELDS_MESSAGE,
+    COURIER_LOGIN_ALREADY_USED_MESSAGE,
+)
 from utils.generators import get_random_courier
 
 
@@ -31,8 +37,8 @@ class TestCreateCourier:
         with allure.step("Проверить код ответа 409"):
             assert second_response.status_code == 409
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in second_response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert second_response.json()["message"] == COURIER_LOGIN_ALREADY_USED_MESSAGE
 
     @allure.title("Нельзя создать курьера с уже существующим логином")
     def test_create_courier_with_existing_login(self, created_courier):
@@ -49,8 +55,8 @@ class TestCreateCourier:
         with allure.step("Проверить код ответа 409"):
             assert response.status_code == 409
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == COURIER_LOGIN_ALREADY_USED_MESSAGE
 
     @allure.title("Нельзя создать курьера без обязательного поля '{missing_field}'")
     @pytest.mark.parametrize("missing_field", ["login", "password"])
@@ -71,8 +77,8 @@ class TestCreateCourier:
         with allure.step("Проверить код ответа 400"):
             assert response.status_code == 400
 
-        with allure.step("Проверить наличие сообщения об ошибке в теле ответа"):
-            assert "message" in response.json()
+        with allure.step("Проверить текст сообщения об ошибке"):
+            assert response.json()["message"] == COURIER_CREATE_MISSING_FIELDS_MESSAGE
 
     @allure.title("Курьер может быть создан без необязательного поля firstName")
     def test_courier_can_be_created_without_first_name(self):
