@@ -18,14 +18,28 @@ class TestCreateCourier:
     """Тесты ручки POST /api/v1/courier — создание курьера."""
 
     @allure.title("Можно создать курьера")
-    def test_courier_can_be_created(self, created_courier):
-        data, response = created_courier
+    def test_courier_can_be_created(self):
+        with allure.step("Сформировать данные курьера"):
+            courier_data = get_random_courier()
 
-        with allure.step("Проверить код ответа 201"):
-            assert response.status_code == 201
+        with allure.step("Отправить запрос на создание курьера"):
+            response = requests.post(BASE_URL + COURIER_URL, json=courier_data)
 
-        with allure.step("Проверить тело ответа {'ok': True}"):
-            assert response.json() == {"ok": True}
+        try:
+            with allure.step("Проверить код ответа 201"):
+                assert response.status_code == 201
+
+            with allure.step("Проверить тело ответа {'ok': True}"):
+                assert response.json() == {"ok": True}
+        finally:
+            with allure.step("Удалить созданного курьера"):
+                login_response = requests.post(
+                    BASE_URL + COURIER_LOGIN_URL,
+                    json={"login": courier_data["login"], "password": courier_data["password"]},
+                )
+                if login_response.status_code == 200 and "id" in login_response.json():
+                    courier_id = login_response.json()["id"]
+                    requests.delete(f"{BASE_URL}{COURIER_URL}/{courier_id}")
 
     @allure.title("Нельзя создать двух одинаковых курьеров")
     def test_cannot_create_two_identical_couriers(self, created_courier):
