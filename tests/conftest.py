@@ -59,7 +59,11 @@ def created_order_with_id():
     """
     order_data = get_random_order(color=["BLACK"])
     response = requests.post(BASE_URL + ORDERS_URL, json=order_data)
-    assert response.status_code == 201
+    if response.status_code != 201:
+        pytest.fail(
+            f"Не удалось создать заказ для фикстуры created_order_with_id: "
+            f"код {response.status_code}, тело {response.text}"
+        )
     track = response.json()["track"]
     order_id = find_order_id_by_track(track)
 
